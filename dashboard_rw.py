@@ -635,8 +635,6 @@ with tab2:
             )
             
 
-            df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
-
             if not df_umur_valid.empty:
                 urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
                 tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
