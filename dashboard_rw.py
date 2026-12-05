@@ -630,10 +630,11 @@ with tab2:
                     return "65+ Tahun"
 
             df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
-           df_umur["JK_CLEAN"] = df_umur[kolom_jk].fillna("").astype(str).str.strip().str.upper().apply(
+            df_umur["JK_CLEAN"] = df_umur[kolom_jk].fillna("").astype(str).str.strip().str.upper().apply(
                 lambda x: "Laki-laki" if isinstance(x, str) and ("LAKI" in x or x == "L") else ("Perempuan" if isinstance(x, str) and ("PEREMPUAN" in x or x == "P") else None)
             )
-            
+
+            df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
 
             if not df_umur_valid.empty:
                 urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
