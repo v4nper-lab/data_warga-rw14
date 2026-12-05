@@ -630,9 +630,10 @@ with tab2:
                     return "65+ Tahun"
 
             df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
-            df_umur["JK_CLEAN"] = df_umur[kolom_jk].astype(str).str.strip().str.upper().map(
-                lambda x: "Laki-laki" if "LAKI" in x or x == "L" else ("Perempuan" if "PEREMPUAN" in x or x == "P" else None)
+           df_umur["JK_CLEAN"] = df_umur[kolom_jk].fillna("").astype(str).str.strip().str.upper().apply(
+                lambda x: "Laki-laki" if isinstance(x, str) and ("LAKI" in x or x == "L") else ("Perempuan" if isinstance(x, str) and ("PEREMPUAN" in x or x == "P") else None)
             )
+            
 
             df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
 
