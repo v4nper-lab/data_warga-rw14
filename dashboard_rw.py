@@ -584,6 +584,110 @@ with tab2:
                 st.dataframe(df_status, use_container_width=True, hide_index=True)
         else:
             st.warning("⚠️ Kolom 'STATUS' tidak ditemukan di Excel.")
+
+        st.markdown("<hr style='margin: 25px 0;'>", unsafe_allow_html=True)
+        st.subheader("🎂 Jumlah Laki-laki & Perempuan Berdasarkan Kelompok Umur")
+
+        kolom_tgl_lahir = next(
+            (c for c in df.columns if "TANGGAL LAHIR" in c.upper() or "TGL LAHIR" in c.upper() or "TGL_LAHIR" in c.upper()),
+            None
+        )
+        kolom_umur = next((c for c in df.columns if "UMUR" in c.upper() or "USIA" in c.upper()), None)
+
+        if kolom_jk and (kolom_umur or kolom_tgl_lahir):
+            df_umur = df.copy()
+            df_umur["_UMUR_NUM_"] = pd.NA
+
+            if kolom_umur:
+                df_umur["_UMUR_NUM_"] = pd.to_numeric(
+                    df_umur[kolom_umur].astype(str).str.extract(r'(\d+)')[0],
+                    errors="coerce"
+                )
+
+            if kolom_tgl_lahir:
+                try:
+                    tgl_parsed = pd.to_datetime(df_umur[kolom_tgl_lahir], errors="coerce", format="mixed", dayfirst=True)
+                except TypeError:
+                    tgl_parsed = pd.to_datetime(df_umur[kolom_tgl_lahir], errors="coerce", dayfirst=True)
+                hari_ini = pd.Timestamp.today()
+                umur_hitung = (
+                    hari_ini.year - tgl_parsed.dt.year
+                    - (
+                        (hari_ini.month < tgl_parsed.dt.month)
+                        | ((hari_ini.month == tgl_parsed.dt.month) & (hari_ini.day < tgl_parsed.dt.day))
+                    ).astype("Int64")
+                )
+                df_umur["_UMUR_NUM_"] = df_umur["_UMUR_NUM_"].fillna(umur_hitung)
+
+            def kategori_umur(u):
+                if pd.isna(u):
+                    return None
+                if u <= 14:
+                    return "0-14 Tahun"
+                elif u <= 64:
+                    return "15-64 Tahun"
+                else:
+                    return "65+ Tahun"
+
+            df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+            df_umur["JK_CLEAN"] = df_umur[kolom_jk].astype(str).str.strip().str.upper().map(
+                lambda x: "Laki-laki" if "LAKI" in x or x == "L" else ("Perempuan" if "PEREMPUAN" in x or x == "P" else None)
+            )
+
+            df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
+
+            if not df_umur_valid.empty:
+                urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
+                tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
+
+                for col_wajib in ["Laki-laki", "Perempuan"]:
+                    if col_wajib not in tabel_umur.columns:
+                        tabel_umur[col_wajib] = 0
+
+                tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
+                tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
+                tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+
+                df_chart_umur = tabel_umur.melt(
+                    id_vars="Kelompok Umur",
+                    value_vars=["Laki-laki", "Perempuan"],
+                    var_name="Jenis Kelamin",
+                    value_name="Jumlah"
+                )
+                fig_umur = px.bar(
+                    df_chart_umur,
+                    x="Kelompok Umur",
+                    y="Jumlah",
+                    color="Jenis Kelamin",
+                    barmode="group",
+                    text="Jumlah",
+                    color_discrete_map={"Laki-laki": "#2563eb", "Perempuan": "#ec4899"},
+                    category_orders={"Kelompok Umur": urutan_umur}
+                )
+                fig_umur.update_traces(textposition="outside", textfont_size=14)
+                fig_umur.update_layout(
+                    margin=dict(t=30, b=30, l=20, r=20),
+                    height=350,
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    xaxis_title="",
+                    yaxis_title="Jumlah Warga (Jiwa)",
+                    legend_title="Jenis Kelamin"
+                )
+                st.plotly_chart(fig_umur, use_container_width=True)
+
+                baris_total = pd.DataFrame([{
+                    "Kelompok Umur": "TOTAL",
+                    "Laki-laki": int(tabel_umur["Laki-laki"].sum()),
+                    "Perempuan": int(tabel_umur["Perempuan"].sum()),
+                    "Total": int(tabel_umur["Total"].sum())
+                }])
+                tabel_umur_tampil = pd.concat([tabel_umur, baris_total], ignore_index=True)
+                st.dataframe(tabel_umur_tampil, use_container_width=True, hide_index=True)
+            else:
+                st.warning("⚠️ Data tanggal lahir / umur belum valid atau kosong.")
+        else:
+            st.warning("⚠️ Kolom 'TANGGAL LAHIR' atau 'UMUR' tidak ditemukan di Excel.")
     else:
         st.warning("⚠️ Data belum dimuat atau file Excel kosong.")
 
