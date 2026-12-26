@@ -636,37 +636,36 @@ with tab2:
 
             df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
 
-            if not df_umur_valid.empty:
-                urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
-                tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
-
-                for col_wajib in ["Laki-laki", "Perempuan"]:
-                    if col_wajib not in tabel_umur.columns:
-                        tabel_umur[col_wajib] = 0
-
-                tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
-                tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
-                tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+           if not df_umur_valid.empty:
+    urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
+    tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
+    for col_wajib in ["Laki-laki", "Perempuan"]:
+        if col_wajib not in tabel_umur.columns:
+            tabel_umur[col_wajib] = 0
+    tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
+    tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
+    tabel_umur_tampil = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
     df_chart_umur = tabel_umur_tampil.melt(
-    id_vars="Kelompok Umur",
-    value_vars=["Laki-laki", "Perempuan"],
-    var_name="Jenis Kelamin",
-    value_name="Jumlah"
-)
-fig_umur = px.bar(
-    df_chart_umur,
-    x="Kelompok Umur",
-    y="Jumlah",
-    color="Jenis Kelamin",
-    barmode="group",
-    text="Jumlah",
-    color_discrete_map={"Laki-laki": "#2563eb", "Perempuan": "#ec4899"}
-)
-fig_umur.update_traces(textposition="outside")
-fig_umur.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
-st.plotly_chart(fig_umur, use_container_width=True)
-st.dataframe(tabel_umur_tampil, use_container_width=True, hide_index=True)
+        id_vars="Kelompok Umur",
+        value_vars=["Laki-laki", "Perempuan"],
+        var_name="Jenis Kelamin",
+        value_name="Jumlah"
+    )
+    fig_umur = px.bar(
+        df_chart_umur,
+        x="Kelompok Umur",
+        y="Jumlah",
+        color="Jenis Kelamin",
+        barmode="group",
+        text="Jumlah",
+        color_discrete_map={"Laki-laki": "#2563eb", "Perempuan": "#ec4899"}
+    )
+    fig_umur.update_traces(textposition="outside")
+    fig_umur.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
+    st.plotly_chart(fig_umur, use_container_width=True)
+    st.dataframe(tabel_umur_tampil, use_container_width=True, hide_index=True)
+
 
                 fig_umur.update_traces(textposition="outside", textfont_size=14)
                 fig_umur.update_layout(
