@@ -630,9 +630,8 @@ with tab2:
                     return "65+ Tahun"
 
             df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
-            def _bersihkan_jk(nilai):
-    if pd.isna(nilai):
-        return None
+            df_umur["JK_CLEAN"] = df_umur[kolom_jk].apply(lambda x: "Laki-laki" if "LAKI" in str(x).strip().upper() or str(x).strip().upper() == "L" else ("Perempuan" if "PEREMPUAN" in str(x).strip().upper() or str(x).strip().upper() == "P" else None))
+
     teks = str(nilai).strip().upper()
     if teks in {"L", "LAKI-LAKI", "LAKI LAKI", "PRIA"} or "LAKI" in teks:
         return "Laki-laki"
