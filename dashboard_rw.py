@@ -654,8 +654,8 @@ if not df_umur_valid.empty:
     tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
     tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
-                tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
-                tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+    tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
+    tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
                 df_chart_umur = tabel_umur.melt(
                     id_vars="Kelompok Umur",
