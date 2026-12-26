@@ -629,41 +629,32 @@ with tab2:
                 else:
                     return "65+ Tahun"
 
-df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+            df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+            df_umur["JK_CLEAN"] = df_umur[kolom_jk].fillna("").astype(str).str.strip().str.upper().apply(
+                lambda x: "Laki-laki" if isinstance(x, str) and ("LAKI" in x or x == "L") else ("Perempuan" if isinstance(x, str) and ("PEREMPUAN" in x or x == "P") else None)
+            )
 
-def _bersihkan_jk_umur(nilai):
-    if pd.isna(nilai):
-        return None
-    teks = str(nilai).strip().upper()
-    if teks in ("L", "LAKI-LAKI", "LAKI LAKI", "PRIA") or "LAKI" in teks:
-        return "Laki-laki"
-    if teks in ("P", "PEREMPUAN", "WANITA") or "PEREMPUAN" in teks:
-        return "Perempuan"
-    return None
+            df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
 
-df_umur["JK_CLEAN"] = df_umur[kolom_jk].apply(_bersihkan_jk_umur)
-df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
+            if not df_umur_valid.empty:
+                urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
+                tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
 
-if not df_umur_valid.empty:
-    urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
-    tabel_umur = pd.crosstab(df_umur_valid["KELOMPOK_UMUR"], df_umur_valid["JK_CLEAN"])
-    for col_wajib in ["Laki-laki", "Perempuan"]:
-        if col_wajib not in tabel_umur.columns:
-            tabel_umur[col_wajib] = 0
-    tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
-    tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
-    tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+                for col_wajib in ["Laki-laki", "Perempuan"]:
+                    if col_wajib not in tabel_umur.columns:
+                        tabel_umur[col_wajib] = 0
 
-    tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
-    tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+                tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
+                tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
+                tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
-  df_chart_umur = tabel_umur.melt(
+                df_chart_umur = tabel_umur.melt(
                     id_vars="Kelompok Umur",
                     value_vars=["Laki-laki", "Perempuan"],
                     var_name="Jenis Kelamin",
                     value_name="Jumlah"
                 )
-  fig_umur = px.bar(
+                fig_umur = px.bar(
                     df_chart_umur,
                     x="Kelompok Umur",
                     y="Jumlah",
