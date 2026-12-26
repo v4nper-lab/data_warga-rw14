@@ -629,7 +629,7 @@ with tab2:
                 else:
                     return "65+ Tahun"
 
-          df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
 
 def _bersihkan_jk_umur(nilai):
     if pd.isna(nilai):
