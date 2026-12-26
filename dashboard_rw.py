@@ -641,9 +641,20 @@ def _bersihkan_jk_umur(x):
         return "Perempuan"
     return None
 
+df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+
+def _bersihkan_jk_umur(nilai):
+    if pd.isna(nilai):
+        return None
+    teks = str(nilai).strip().upper()
+    if teks in {"L", "LAKI-LAKI", "LAKI LAKI", "PRIA"} or "LAKI" in teks:
+        return "Laki-laki"
+    if teks in {"P", "PEREMPUAN", "WANITA"} or "PEREMPUAN" in teks:
+        return "Perempuan"
+    return None
+
 df_umur["JK_CLEAN"] = df_umur[kolom_jk].apply(_bersihkan_jk_umur)
 df_umur_valid = df_umur.dropna(subset=["KELOMPOK_UMUR", "JK_CLEAN"])
-
 
 if not df_umur_valid.empty:
     urutan_umur = ["0-14 Tahun", "15-64 Tahun", "65+ Tahun"]
@@ -654,6 +665,7 @@ if not df_umur_valid.empty:
     tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
     tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
     tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
+
 
 
                 tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
