@@ -629,27 +629,15 @@ with tab2:
                 else:
                     return "65+ Tahun"
 
-            df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
-
-def _bersihkan_jk_umur(x):
-    if pd.isna(x):
-        return None
-    teks = str(x).strip().upper()
-    if teks == "L" or "LAKI" in teks:
-        return "Laki-laki"
-    if teks == "P" or "PEREMPUAN" in teks:
-        return "Perempuan"
-    return None
-
-df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
+          df_umur["KELOMPOK_UMUR"] = df_umur["_UMUR_NUM_"].apply(kategori_umur)
 
 def _bersihkan_jk_umur(nilai):
     if pd.isna(nilai):
         return None
     teks = str(nilai).strip().upper()
-    if teks in {"L", "LAKI-LAKI", "LAKI LAKI", "PRIA"} or "LAKI" in teks:
+    if teks in ("L", "LAKI-LAKI", "LAKI LAKI", "PRIA") or "LAKI" in teks:
         return "Laki-laki"
-    if teks in {"P", "PEREMPUAN", "WANITA"} or "PEREMPUAN" in teks:
+    if teks in ("P", "PEREMPUAN", "WANITA") or "PEREMPUAN" in teks:
         return "Perempuan"
     return None
 
@@ -666,9 +654,6 @@ if not df_umur_valid.empty:
     tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
     tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
-
-
-                tabel_umur = tabel_umur.reindex(urutan_umur, fill_value=0)[["Laki-laki", "Perempuan"]]
                 tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
                 tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
