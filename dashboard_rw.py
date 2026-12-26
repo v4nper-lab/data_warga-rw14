@@ -663,7 +663,7 @@ if not df_umur_valid.empty:
                     var_name="Jenis Kelamin",
                     value_name="Jumlah"
                 )
-                fig_umur = px.bar(
+ fig_umur = px.bar(
                     df_chart_umur,
                     x="Kelompok Umur",
                     y="Jumlah",
