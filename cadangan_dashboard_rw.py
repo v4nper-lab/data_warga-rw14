@@ -648,25 +648,25 @@ with tab2:
                 tabel_umur["Total"] = tabel_umur["Laki-laki"] + tabel_umur["Perempuan"]
                 tabel_umur = tabel_umur.reset_index().rename(columns={"KELOMPOK_UMUR": "Kelompok Umur"})
 
-                df_chart_umur = tabel_umur_tampil.melt(
-        id_vars="Kelompok Umur",
-        value_vars=["Laki-laki", "Perempuan"],
-        var_name="Jenis Kelamin",
-        value_name="Jumlah"
-    )
-    fig_umur = px.bar(
-        df_chart_umur,
-        x="Kelompok Umur",
-        y="Jumlah",
-        color="Jenis Kelamin",
-        barmode="group",
-        text="Jumlah",
-        color_discrete_map={"Laki-laki": "#2563eb", "Perempuan": "#ec4899"}
-    )
-    fig_umur.update_traces(textposition="outside")
-    fig_umur.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
-    st.plotly_chart(fig_umur, use_container_width=True)
-    st.dataframe(tabel_umur_tampil, use_container_width=True, hide_index=True)
+    df_chart_umur = tabel_umur_tampil.melt(
+    id_vars="Kelompok Umur",
+    value_vars=["Laki-laki", "Perempuan"],
+    var_name="Jenis Kelamin",
+    value_name="Jumlah"
+)
+fig_umur = px.bar(
+    df_chart_umur,
+    x="Kelompok Umur",
+    y="Jumlah",
+    color="Jenis Kelamin",
+    barmode="group",
+    text="Jumlah",
+    color_discrete_map={"Laki-laki": "#2563eb", "Perempuan": "#ec4899"}
+)
+fig_umur.update_traces(textposition="outside")
+fig_umur.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
+st.plotly_chart(fig_umur, use_container_width=True)
+st.dataframe(tabel_umur_tampil, use_container_width=True, hide_index=True)
 
                 fig_umur.update_traces(textposition="outside", textfont_size=14)
                 fig_umur.update_layout(
